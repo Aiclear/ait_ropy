@@ -369,6 +369,7 @@ mod tests {
             created_at: Local::now(),
             content_type: crate::repository::ContentType::Text,
             pinned: false,
+            use_count: 0,
         }]));
         let new_records = vec![ClipboardRecord {
             id: 2,
@@ -376,6 +377,7 @@ mod tests {
             created_at: Local::now(),
             content_type: crate::repository::ContentType::Text,
             pinned: true,
+            use_count: 0,
         }];
 
         replace_shared_records(&shared_records, new_records);

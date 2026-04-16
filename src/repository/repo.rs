@@ -178,6 +178,7 @@ impl ClipboardRepository {
             created_at: now,
             content_type,
             pinned: false,
+            use_count: 0,
         };
         self.put_raw(&key, &record)?;
         self.time_index.upsert(&record)?;
@@ -215,10 +216,27 @@ impl ClipboardRepository {
             created_at: now,
             content_type: ContentType::Image,
             pinned: false,
+            use_count: 0,
         };
         self.put_raw(&key, &record)?;
         self.time_index.upsert(&record)?;
         Ok(record)
+    }
+
+    /// Increment the use count of a record.
+    /// Returns the new use count after increment.
+    pub fn increment_use_count(&self, id: u64) -> Result<u32, RepositoryError> {
+        let mut record = self
+            .get_by_id(id)?
+            .ok_or_else(|| RepositoryError::Query("record not found".to_string()))?;
+
+        record.use_count = record.use_count.saturating_add(1);
+        let new_count = record.use_count;
+
+        let key = id.to_be_bytes();
+        self.put_raw(&key, &record)?;
+
+        Ok(new_count)
     }
 
     /// Save text content (convenience wrapper).
@@ -449,6 +467,7 @@ impl ClipboardRepository {
     pub(crate) fn compare_for_display(left: &ClipboardRecord, right: &ClipboardRecord) -> Ordering {
         Self::display_priority(left)
             .cmp(&Self::display_priority(right))
+            .then_with(|| right.use_count.cmp(&left.use_count))
             .then_with(|| right.created_at.cmp(&left.created_at))
     }
 
@@ -1011,6 +1030,7 @@ mod tests {
             created_at: now,
             content_type: ContentType::Text,
             pinned: false,
+            use_count: 0,
         };
         let key = 1000_u64.to_be_bytes();
         let value = postcard::to_allocvec(&record).expect("failed to serialize");
@@ -1547,6 +1567,7 @@ mod tests {
             created_at: now,
             content_type: ContentType::Text,
             pinned: false,
+            use_count: 0,
         }];
 
         ClipboardRepository::sort_for_display(&mut records);
@@ -1565,6 +1586,7 @@ mod tests {
                 created_at: now - chrono::Duration::seconds(2),
                 content_type: ContentType::Text,
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -1572,6 +1594,7 @@ mod tests {
                 created_at: now - chrono::Duration::seconds(1),
                 content_type: ContentType::Text,
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 3,
@@ -1579,6 +1602,7 @@ mod tests {
                 created_at: now,
                 content_type: ContentType::Text,
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -1588,6 +1612,113 @@ mod tests {
         assert_eq!(records[0].content, "newest");
         assert_eq!(records[1].content, "middle");
         assert_eq!(records[2].content, "oldest");
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn test_sort_for_display_use_count_takes_priority_over_time() {
+        let now = chrono::Local::now();
+        let mut records = vec![
+            ClipboardRecord {
+                id: 1,
+                content: "low_use_newest".to_string(),
+                created_at: now,
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 1,
+            },
+            ClipboardRecord {
+                id: 2,
+                content: "high_use_oldest".to_string(),
+                created_at: now - chrono::Duration::seconds(2),
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 5,
+            },
+            ClipboardRecord {
+                id: 3,
+                content: "medium_use_middle".to_string(),
+                created_at: now - chrono::Duration::seconds(1),
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 3,
+            },
+        ];
+
+        ClipboardRepository::sort_for_display(&mut records);
+
+        // Should be sorted by use_count descending first, then time
+        assert_eq!(records[0].content, "high_use_oldest");
+        assert_eq!(records[1].content, "medium_use_middle");
+        assert_eq!(records[2].content, "low_use_newest");
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn test_sort_for_display_same_use_count_uses_time() {
+        let now = chrono::Local::now();
+        let mut records = vec![
+            ClipboardRecord {
+                id: 1,
+                content: "oldest".to_string(),
+                created_at: now - chrono::Duration::seconds(2),
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 5,
+            },
+            ClipboardRecord {
+                id: 2,
+                content: "newest".to_string(),
+                created_at: now,
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 5,
+            },
+            ClipboardRecord {
+                id: 3,
+                content: "middle".to_string(),
+                created_at: now - chrono::Duration::seconds(1),
+                content_type: ContentType::Text,
+                pinned: false,
+                use_count: 5,
+            },
+        ];
+
+        ClipboardRepository::sort_for_display(&mut records);
+
+        // Same use_count, should be sorted by time descending (newest first)
+        assert_eq!(records[0].content, "newest");
+        assert_eq!(records[1].content, "middle");
+        assert_eq!(records[2].content, "oldest");
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn test_increment_use_count() {
+        let repo = create_test_repo();
+        let record = repo.save_text("test".to_string()).expect("Failed to save");
+
+        assert_eq!(record.use_count, 0);
+
+        let new_count = repo.increment_use_count(record.id).expect("Failed to increment");
+        assert_eq!(new_count, 1);
+
+        let retrieved = repo.get_by_id(record.id).expect("Failed to get").expect("Not found");
+        assert_eq!(retrieved.use_count, 1);
+
+        let new_count = repo.increment_use_count(record.id).expect("Failed to increment");
+        assert_eq!(new_count, 2);
+
+        let retrieved = repo.get_by_id(record.id).expect("Failed to get").expect("Not found");
+        assert_eq!(retrieved.use_count, 2);
+    }
+
+    #[test]
+    #[allow(clippy::expect_used)]
+    fn test_increment_use_count_nonexistent_returns_error() {
+        let repo = create_test_repo();
+        let result = repo.increment_use_count(999_999_999);
+        assert!(result.is_err());
     }
 
     // ── Error Handling Tests ──────────────────────────────────────

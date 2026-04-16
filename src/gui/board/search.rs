@@ -378,6 +378,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -385,6 +386,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 3,
@@ -392,6 +394,7 @@ mod tests {
                 content_type: ContentType::Image,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ]
     }
@@ -435,6 +438,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -442,6 +446,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -465,6 +470,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -472,6 +478,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -499,6 +506,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -506,6 +514,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 3,
@@ -513,6 +522,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -540,6 +550,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -547,6 +558,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -573,6 +585,7 @@ mod tests {
             content_type: ContentType::Text,
             created_at: chrono::Local::now(),
             pinned: false,
+            use_count: 0,
         }];
 
         let result = filter_records_by_query(
@@ -598,6 +611,7 @@ mod tests {
             content_type: ContentType::Text,
             created_at: chrono::Local::now(),
             pinned: false,
+            use_count: 0,
         }];
 
         let result = filter_records_by_query(
@@ -619,6 +633,7 @@ mod tests {
             content_type: ContentType::Image,
             created_at: chrono::Local::now(),
             pinned: false,
+            use_count: 0,
         }];
 
         let result = filter_records_by_query(
@@ -641,6 +656,7 @@ mod tests {
                 content_type: ContentType::FilePath,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -648,6 +664,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -671,6 +688,7 @@ mod tests {
             content_type: ContentType::FilePath,
             created_at: chrono::Local::now(),
             pinned: false,
+            use_count: 0,
         }];
         let favorites = HashSet::from([7]);
 
@@ -764,6 +782,7 @@ mod tests {
                 content_type: ContentType::FilePath,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -771,6 +790,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
@@ -795,6 +815,7 @@ mod tests {
                 content_type: ContentType::FilePath,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
             ClipboardRecord {
                 id: 2,
@@ -802,6 +823,7 @@ mod tests {
                 content_type: ContentType::Text,
                 created_at: chrono::Local::now(),
                 pinned: false,
+                use_count: 0,
             },
         ];
 
