@@ -567,8 +567,8 @@ impl RopyBoard {
     /// Confirm selection: copy record to clipboard and hide.
     /// The clipboard listener will re-capture the copy event and the
     /// repository layer handles deduplication via content hash upsert.
-    pub(crate) fn confirm_record(&self, window: &mut Window, cx: &Context<Self>, index: usize) {
-        let (content, content_type) = {
+    pub(crate) fn confirm_record(&mut self, window: &mut Window, cx: &Context<Self>, index: usize) {
+        let (record_id, content, content_type) = {
             let Some(record_index) = self.filtered_record_index_at(index) else {
                 return;
             };
@@ -583,12 +583,22 @@ impl RopyBoard {
                 );
                 return;
             };
-            (record.content, record.content_type)
+            (record.id, record.content, record.content_type)
         };
 
         if !self.write_content_to_clipboard(&content, &content_type) {
             return;
         }
+
+        GlobalRepository::read(cx, |repo| {
+            let Some(repo) = repo else {
+                return;
+            };
+            if let Err(e) = repo.increment_use_count(record_id) {
+                tracing::warn!(error = %e, "failed to increment use count");
+            }
+        });
+        self.refresh_records_from_repository(cx);
 
         match self.confirm_mode {
             ConfirmMode::CopyToClipboard => {
@@ -737,6 +747,7 @@ mod tests {
             content_type,
             pinned,
             created_at,
+            use_count: 0,
         }
     }
 

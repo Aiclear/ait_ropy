@@ -19,6 +19,9 @@ pub struct ClipboardRecord {
     /// Whether this record is pinned to the top
     #[serde(default)]
     pub pinned: bool,
+    /// Number of times this record has been used (copied)
+    #[serde(default)]
+    pub use_count: u32,
 }
 
 /// Shared clipboard record list type alias for thread-safe access

@@ -273,7 +273,7 @@ fn render_record_body(
 }
 
 fn render_record_meta(index: usize, record: &ClipboardRecord, cx: &App) -> gpui::Div {
-    h_flex()
+    let mut meta = h_flex()
         .items_center()
         .gap_1()
         .mt_1()
@@ -292,7 +292,22 @@ fn render_record_meta(index: usize, record: &ClipboardRecord, cx: &App) -> gpui:
                 .text_xs()
                 .text_color(cx.theme().muted_foreground)
                 .child(record.created_at.format("%Y-%m-%d %H:%M:%S").to_string()),
-        )
+        );
+
+    if record.use_count > 0 {
+        meta = meta.child(
+            div()
+                .text_xs()
+                .text_color(cx.theme().accent_foreground)
+                .bg(cx.theme().accent)
+                .px_1()
+                .py_0()
+                .rounded_sm()
+                .child(format!("×{}", record.use_count)),
+        );
+    }
+
+    meta
 }
 
 fn render_record_actions(
